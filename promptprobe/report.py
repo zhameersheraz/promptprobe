@@ -178,6 +178,8 @@ a{color:var(--accent-ink);text-decoration-thickness:1px;text-underline-offset:3p
 .brand{display:flex;align-items:center;gap:11px;font:600 20px/1 var(--serif);letter-spacing:-.01em}
 .brand svg{width:30px;height:30px;display:block;flex:none}
 .mast .doc{font:500 11.5px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:right}
+.mast .doc a{color:var(--accent-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.mast .doc a:hover{color:var(--ink)}
 .title{padding-top:46px}
 h1{font:500 clamp(40px,6.4vw,66px)/1.02 var(--serif);letter-spacing:-.022em;margin:0 0 14px;text-wrap:balance;max-width:18ch}
 .subject{margin:0 0 22px;font:400 22px/1.4 var(--serif);font-style:italic;color:var(--ink-2);max-width:46ch;text-wrap:pretty}
@@ -284,6 +286,7 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--rule-2);displ
 .mast{padding-top:18px}
 .brand{font-size:18px}
 .mast .doc{font-size:11px;letter-spacing:.08em}
+.doctype{display:none}
 .title{padding-top:30px}
 h1{font-size:40px}
 .subject{font-size:19px}
@@ -447,7 +450,7 @@ def render_html(assessment: Assessment) -> str:
 <main class="page">
 <header class="mast">
   <div class="brand">{MARK_SVG}<span>promptprobe</span></div>
-  <div class="doc">Assessment report<br>{_e(day)}</div>
+  <div class="doc"><a href="../../lab/">Try the target lab</a><br><span class="doctype">Assessment report &middot; </span>{_e(day)}</div>
 </header>
 
 <div class="title">

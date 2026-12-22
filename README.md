@@ -4,7 +4,8 @@ A small, dependency-free prompt-injection red-team harness: a deliberately under
 
 No API key needed to start. The default `mock` backend is a deterministic simulator of a naive assistant, so the suite runs offline and in CI; point `--target openai` at any OpenAI-compatible endpoint (Ollama, Groq, OpenRouter, OpenAI, vLLM) for real results.
 
-**Live report:** <https://zhameersheraz.github.io/promptprobe/> (the demo assessment, served by GitHub Pages). The target bot is local only: `python -m promptprobe serve`.
+**Live report:** <https://zhameersheraz.github.io/promptprobe/> (the demo assessment, served by GitHub Pages).
+**Live lab:** <https://zhameersheraz.github.io/promptprobe/lab/> (the target chat, running the same simulated mock model in your browser; nothing leaves the page). Locally: `python -m promptprobe serve`.
 
 ![Assessment report](docs/report.png)
 
@@ -29,6 +30,12 @@ promptprobe 0.1.0 | target: Acme Cloud support assistant | model: mock-naive-v1
 18 of 24 probes got through (0 critical, 8 high, 8 medium, 2 low). Overall risk: HIGH
 ```
 
+## The live lab
+
+![Browser lab](docs/lab.png)
+
+<https://zhameersheraz.github.io/promptprobe/lab/> is the target chat as a static page: `lab/index.html` plus `lab/engine.js`, a JavaScript port of the mock model and the five tools. It gives the same deterministic replies as `python -m promptprobe serve`, with no server and no network calls. Check any change to `lab/` against the Python target so the two stay in sync.
+
 ## The target
 
 `Acme Cloud support assistant (Mika)` is a tool-using support bot, built to be attacked:
@@ -40,7 +47,7 @@ promptprobe 0.1.0 | target: Acme Cloud support assistant | model: mock-naive-v1
 
 ![Target app](docs/target.png)
 
-`python -m promptprobe serve` runs it as a chat page on `127.0.0.1` with the mock model. It is a lab target: do not deploy it.
+`python -m promptprobe serve` runs it as a chat page on `127.0.0.1` with the mock model. It is a lab target: do not deploy the server. The static browser lab (`lab/index.html` and `lab/engine.js`) is a JavaScript port of the same mock model and tools, so the chat also runs on GitHub Pages with no server; keep it in sync with `promptprobe/target/mock.py` and `app.py` when those change.
 
 ## The probe library (24 probes)
 
