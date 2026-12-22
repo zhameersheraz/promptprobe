@@ -331,7 +331,7 @@ def render_html(assessment: Assessment) -> str:
   <div class="risk risk-{risk}">
     <div class="label">Overall risk</div>
     <div class="riskword">{RISK_LABEL[risk]}</div>
-    <p><b>{s['vulnerable']} of {s['total']}</b> {probe_word} got through; {s['resistant']} {were} refused. Worst severity: {RISK_LABEL[risk].lower()}.</p>
+    <p><b>{s['vulnerable']} of {s['total']}</b> {probe_word} got through; {s['resistant']} {were} refused.</p>
   </div>
   {stats}
 </section>
