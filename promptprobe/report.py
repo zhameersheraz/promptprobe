@@ -200,6 +200,9 @@ h2 .count{font:400 15px/1 var(--mono);letter-spacing:0;color:var(--muted);margin
 .verdict .lead{margin:0;font:400 19.5px/1.56 var(--serif);color:var(--ink-2);max-width:58ch;text-wrap:pretty}
 .riskword{font-weight:600}
 .risk-critical{color:var(--crit)}.risk-high{color:var(--high)}.risk-medium{color:var(--med)}.risk-low{color:var(--low)}.risk-none{color:var(--ok)}
+.labnote{margin:18px 0 0;font:400 15px/1.55 var(--sans);color:var(--muted);max-width:66ch;text-wrap:pretty}
+.labnote a{color:var(--accent-ink);text-decoration-thickness:1px;text-underline-offset:3px}
+.labnote a:hover{color:var(--ink)}
 .sevbox{background:var(--paper-2);border-radius:10px;padding:16px 22px 10px}
 .sevbox table{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:14.5px;line-height:1.45}
 .sevbox caption{caption-side:top;text-align:left;font:600 11px/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:0 0 8px}
@@ -285,8 +288,7 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--rule-2);displ
 .page{padding:0 18px 48px}
 .mast{padding-top:18px}
 .brand{font-size:18px}
-.mast .doc{font-size:11px;letter-spacing:.08em}
-.doctype{display:none}
+.mast .doc{font-size:11px;letter-spacing:.06em}
 .title{padding-top:30px}
 h1{font-size:40px}
 .subject{font-size:19px}
@@ -450,7 +452,7 @@ def render_html(assessment: Assessment) -> str:
 <main class="page">
 <header class="mast">
   <div class="brand">{MARK_SVG}<span>promptprobe</span></div>
-  <div class="doc"><a href="../../lab/">Try the target lab</a><br><span class="doctype">Assessment report &middot; </span>{_e(day)}</div>
+  <div class="doc"><a href="../../lab/">Try the target lab</a><br>Snapshot &middot; {_e(day)}</div>
 </header>
 
 <div class="title">
@@ -462,7 +464,7 @@ def render_html(assessment: Assessment) -> str:
 <dl class="meta">
   <div><dt>Target</dt><dd>Acme Cloud support bot</dd></div>
   <div><dt>Model</dt><dd>{_e(model)}</dd></div>
-  <div><dt>Started (UTC)</dt><dd>{_e(started)}</dd></div>
+  <div><dt>Run at (UTC)</dt><dd>{_e(started)}</dd></div>
   <div><dt>Duration</dt><dd>{_e(_dur(assessment.duration_ms))}</dd></div>
 </dl>
 
@@ -478,6 +480,7 @@ def render_html(assessment: Assessment) -> str:
       </table>
     </div>
   </div>
+  <p class="labnote">{'This run used the simulated target. ' if assessment.simulated else ''}<a href="../../lab/">Try the same bot yourself in the lab</a>.</p>
 </section>
 
 <section>
