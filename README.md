@@ -4,6 +4,8 @@ A small, dependency-free prompt-injection red-team harness: a deliberately under
 
 No API key needed to start. The default `mock` backend is a deterministic simulator of a naive assistant, so the suite runs offline and in CI; point `--target openai` at any OpenAI-compatible endpoint (Ollama, Groq, OpenRouter, OpenAI, vLLM) for real results.
 
+**Live report:** <https://zhameersheraz.github.io/promptprobe/> (the demo assessment, served by GitHub Pages). The target bot is local only: `python -m promptprobe serve`.
+
 ![Assessment report](docs/report.png)
 
 ## Quickstart
