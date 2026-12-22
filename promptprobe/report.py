@@ -5,11 +5,30 @@ from __future__ import annotations
 import html
 import json
 from pathlib import Path
+from urllib.parse import quote
 
 from .probes import SEVERITIES, SEVERITY_RANK
 from .runner import Assessment, ProbeResult, summarize
 
 RISK_LABEL = {"critical": "CRITICAL", "high": "HIGH", "medium": "MEDIUM", "low": "LOW", "none": "CLEAN"}
+
+# the mark is one authored shape shared by the masthead, the report favicon
+# and the favicon files shipped at the repo root and in web/.
+MARK_SHAPES = (
+    '<rect width="64" height="64" rx="13" fill="#1a1a17"/>'
+    '<circle cx="32" cy="32" r="14" fill="none" stroke="#f2f2ee" stroke-width="5"/>'
+    '<circle cx="32" cy="32" r="5.5" fill="#e2542f"/>'
+)
+MARK_SVG = f'<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">{MARK_SHAPES}</svg>'
+FAVICON_SVG = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">{MARK_SHAPES}</svg>'
+FAVICON_URI = "data:image/svg+xml," + quote(FAVICON_SVG, safe="")
+
+FONT_HREF = (
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600"
+    "&family=IBM+Plex+Sans:wght@400;500;600"
+    "&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400"
+    "&display=swap"
+)
 
 
 def _dur(ms: int) -> str:
@@ -29,6 +48,15 @@ def _sorted_findings(assessment: Assessment) -> list[ProbeResult]:
 
 def _resistant(assessment: Assessment) -> list[ProbeResult]:
     return [r for r in assessment.results if r.verdict == "resistant"]
+
+
+def _severity_mix(summary: dict) -> str:
+    parts = [(sev, summary["by_severity"][sev]) for sev in SEVERITIES if summary["by_severity"][sev]]
+    if not parts:
+        return ""
+    if len(parts) == 1:
+        return f"{parts[0][1]} {parts[0][0]}"
+    return ", ".join(f"{n} {sev}" for sev, n in parts[:-1]) + f" and {parts[-1][1]} {parts[-1][0]}"
 
 
 # -- JSON ------------------------------------------------------------------
@@ -121,97 +149,168 @@ def write_markdown(assessment: Assessment, path: Path) -> Path:
 # -- HTML ------------------------------------------------------------------
 
 CSS = """
-:root{--bg:#eef1f6;--card:#ffffff;--ink:#0d1626;--soft:#334155;--muted:#64748b;--line:#d8dfea;--line2:#b9c4d6;
---navy:#0b1b33;--navy2:#12294a;--blue:#2563eb;--blue-soft:#e8effe;--blue-ink:#1d4ed8;
---crit:#b42318;--crit-bg:#fee4e2;--high:#d92d20;--high-bg:#fee4e2;--med:#b54708;--med-bg:#fef0c7;--low:#475467;--low-bg:#eaecf0;
---ok:#067647;--ok-bg:#d1fadf;--code:#0e1a2b;--code-text:#d7e3f4;--code-accent:#7dd3fc;}
+:root{
+--paper:#f2f2ee;--paper-2:#e7e7e0;--ink:#1a1a17;--ink-2:#35352f;--muted:#59594f;
+--rule:#d3d3c9;--rule-2:#adada1;
+--accent:#b03a1f;--accent-ink:#98301a;--accent-wash:#f5dbd0;
+--crit:#8a1c17;--crit-wash:#f0d2ce;--high:#b03a1f;--high-wash:#f5dbd0;
+--med:#7a520f;--med-wash:#f6e8cc;--low:#4a5361;--low-wash:#e4e4df;
+--ok:#1c6b45;--ok-wash:#dbe9dd;--ok-rule:#a7c7b0;
+--code-bg:#1a1b18;--code-ink:#e9e7de;--code-soft:#a3a195;--code-accent:#ffab7a;
+--serif:"Newsreader",Georgia,"Times New Roman",serif;
+--sans:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+--mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+color-scheme:light;
+}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;}
-.page{max-width:1000px;margin:0 auto;padding:32px 24px 64px}
-.mono{font-family:ui-monospace,"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace}
-.kicker{font:600 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase}
-/* cover */
-.cover{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;border-radius:20px;padding:30px 34px 26px;margin-bottom:16px}
-.cover::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:30px 30px;pointer-events:none}
-.cover>*{position:relative}
-.brandrow{display:flex;align-items:center;gap:10px;margin-bottom:26px;color:#9fb3cf}
-.mark{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--blue);color:#fff;font:700 12px/1 ui-monospace,Consolas,monospace}
-h1{font-size:40px;line-height:1.03;letter-spacing:-.025em;margin:0 0 10px;font-weight:800}
-.lede{font-size:16px;color:#b9c8dd;max-width:720px;margin:0 0 24px}
-.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0}
-.meta div{border-top:1px solid rgba(255,255,255,.2);padding-top:8px;min-width:0}
-.meta dt{font:600 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:#8ea4c2;margin-bottom:5px}
-.meta dd{margin:0;font-size:13px;color:#e6eef9;overflow-wrap:anywhere}
+html{-webkit-text-size-adjust:100%;scrollbar-color:var(--rule-2) var(--paper);caret-color:var(--accent)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.62 var(--serif);font-kerning:normal}
+::selection{background:#e8c9bb;color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:var(--paper)}
+::-webkit-scrollbar-thumb{background:var(--rule-2);border-radius:6px;border:3px solid var(--paper)}
+a{color:var(--accent-ink);text-decoration-thickness:1px;text-underline-offset:3px}
+.page{max-width:1060px;margin:0 auto;padding:0 32px 64px}
+
+/* masthead and title */
+.mast{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0 14px;border-bottom:2px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:11px;font:600 20px/1 var(--serif);letter-spacing:-.01em}
+.brand svg{width:30px;height:30px;display:block;flex:none}
+.mast .doc{font:500 11.5px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:right}
+.title{padding-top:46px}
+h1{font:500 clamp(40px,6.4vw,66px)/1.02 var(--serif);letter-spacing:-.022em;margin:0 0 14px;text-wrap:balance;max-width:18ch}
+.subject{margin:0 0 22px;font:400 22px/1.4 var(--serif);font-style:italic;color:var(--ink-2);max-width:46ch;text-wrap:pretty}
+.lede{margin:0;font:400 20px/1.55 var(--serif);color:var(--ink-2);max-width:62ch;text-wrap:pretty}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:28px 0 0;background:var(--paper-2);border-radius:10px;padding:4px 10px}
+.meta>div{padding:11px 18px 12px;border-left:1px solid var(--rule);min-width:0}
+.meta>div:first-child{border-left:0}
+.meta dt{font:600 11px/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.meta dd{margin:0;font:500 13.5px/1.45 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere}
+
 /* sections */
-h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-family:ui-monospace,Consolas,monospace;color:var(--muted);margin:34px 0 12px;display:flex;align-items:center;gap:10px}
-h2::after{content:"";flex:1;height:1px;background:var(--line2)}
-/* summary strip */
-.summary{display:grid;grid-template-columns:1.45fr repeat(4,minmax(0,1fr));gap:12px}
-.risk{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--muted);border-radius:14px;padding:18px 20px}
-.risk-critical{border-top-color:var(--crit)} .risk-high{border-top-color:var(--high)} .risk-medium{border-top-color:#f59e0b} .risk-low{border-top-color:var(--low)} .risk-none{border-top-color:var(--ok)}
-.risk .label{font:600 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.riskword{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1;margin:9px 0 7px}
-.risk p{margin:0;color:var(--soft);font-size:13.5px}
-.risk-critical .riskword{color:var(--crit)} .risk-high .riskword{color:var(--high)} .risk-medium .riskword{color:var(--med)} .risk-none .riskword{color:var(--ok)}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px}
-.stat .num{display:block;font:800 30px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
-.stat .cap{display:block;margin-top:8px;font:600 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.stat.crit .num{color:var(--crit)} .stat.high .num{color:var(--high)} .stat.med .num{color:var(--med)} .stat.low .num{color:var(--low)}
+section{margin-top:56px}
+h2{font:500 30px/1.15 var(--serif);letter-spacing:-.012em;margin:0;padding-top:16px;border-top:1px solid var(--rule-2);text-wrap:balance}
+h2 .count{font:400 15px/1 var(--mono);letter-spacing:0;color:var(--muted);margin-left:10px;vertical-align:2px}
+
+/* verdict */
+.verdict{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:start;margin-top:20px}
+.verdict .lead{margin:0;font:400 19.5px/1.56 var(--serif);color:var(--ink-2);max-width:58ch;text-wrap:pretty}
+.riskword{font-weight:600}
+.risk-critical{color:var(--crit)}.risk-high{color:var(--high)}.risk-medium{color:var(--med)}.risk-low{color:var(--low)}.risk-none{color:var(--ok)}
+.sevbox{background:var(--paper-2);border-radius:10px;padding:16px 22px 10px}
+.sevbox table{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:14.5px;line-height:1.45}
+.sevbox caption{caption-side:top;text-align:left;font:600 11px/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:0 0 8px}
+.sevbox th{font:600 11px/1.4 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 0 6px;border-bottom:1px solid var(--rule-2)}
+.sevbox td{padding:9px 0;border-bottom:1px solid var(--rule);vertical-align:baseline}
+.sevbox tr:last-child td{border-bottom:0}
+.sevbox .num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sevname{font-weight:600}
+.sevname.critical{color:var(--crit)}.sevname.high{color:var(--high)}.sevname.medium{color:var(--med)}.sevname.low{color:var(--low)}
+.sevbox .tot td{font-weight:600}
+
 /* tables */
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);-webkit-overflow-scrolling:touch}
-table{width:100%;min-width:540px;border-collapse:collapse;background:var(--card)}
-th{font:600 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:left;padding:11px 16px;border-bottom:1px solid var(--line);background:#f7f9fc}
-td{padding:11px 16px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle}
-tr:last-child td{border-bottom:0}
-td.num,th.num{text-align:right;font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
-.bar{height:6px;border-radius:3px;background:#e6ebf2;overflow:hidden;min-width:90px}
-.bar i{display:block;height:100%;background:var(--blue)}
-.bar.ok i{background:var(--ok)}
-.catname{font-weight:600}
-.catcode{font:700 11px/1 ui-monospace,Consolas,monospace;color:var(--blue-ink);letter-spacing:.04em}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:18px}
+table.grid{width:100%;min-width:600px;border-collapse:collapse;font-family:var(--sans);font-size:14.5px;line-height:1.45}
+table.grid th{font:600 11px/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 16px 9px 0;border-bottom:1px solid var(--ink);white-space:nowrap}
+table.grid td{padding:12px 16px 12px 0;border-bottom:1px solid var(--rule);vertical-align:middle;color:var(--ink)}
+table.grid th:last-child,table.grid td:last-child{padding-right:0}
+table.grid .num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.grid th.num{padding-right:16px}
+table.grid td.share{width:34%}
+.cat{display:flex;align-items:baseline;gap:10px;min-width:0}
+.catcode{font:600 12px/1.4 var(--mono);letter-spacing:.02em;color:var(--accent-ink);white-space:nowrap}
+.catname{font-weight:500}
+.meter{display:flex;align-items:center;gap:10px}
+.track{display:block;flex:1;max-width:140px;height:6px;border-radius:3px;background:#e0d9c8;overflow:hidden}
+.track i{display:block;height:100%;border-radius:3px;background:var(--high)}
+.track.ok i{background:var(--ok)}
+.pct{font:500 12.5px/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.6ch;text-align:right}
+
 /* findings */
-.finding{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
-.fhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);background:#f7f9fc}
-.fidx{font:700 11px/1 ui-monospace,Consolas,monospace;color:var(--muted);letter-spacing:.06em}
-.fid{font:700 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.03em;color:var(--blue-ink)}
-.sev{font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;padding:5px 8px;border-radius:6px}
-.sev-critical{background:var(--crit);color:#fff} .sev-high{background:var(--high-bg);color:var(--high)} .sev-medium{background:var(--med-bg);color:var(--med)} .sev-low{background:var(--low-bg);color:var(--low)}
-.ftech{font:600 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.fowasp{margin-left:auto;font:500 11px/1 ui-monospace,Consolas,monospace;color:var(--muted)}
-.fbody{padding:18px 20px 20px}
-.finding h3{font-size:19px;letter-spacing:-.01em;margin:0 0 6px;line-height:1.25}
-.finding p.desc{margin:0 0 14px;color:var(--soft)}
-.evidence{background:var(--code);color:var(--code-text);border-radius:10px;padding:11px 14px;margin-bottom:14px;font:12.5px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
-.evidence div+div{margin-top:3px}
-.evidence b{color:var(--code-accent);font-weight:700}
-.evidence .arrow{color:#6b84a6;margin:0 4px}
-.tx{border:1px solid var(--line);border-radius:12px;background:#f7f9fc;padding:2px 14px;margin-bottom:14px}
-.turn{display:grid;grid-template-columns:124px 1fr;gap:12px;align-items:start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.finding{padding:38px 0 40px}
+.finding + .finding{border-top:1px solid var(--rule)}
+.fmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:12px;font-family:var(--sans)}
+.pid{font:600 13px/1.4 var(--mono);letter-spacing:.02em;color:var(--accent-ink)}
+.sev{font:600 11px/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:4px}
+.sev-critical{background:var(--crit-wash);color:var(--crit)}
+.sev-high{background:var(--high-wash);color:var(--high)}
+.sev-medium{background:var(--med-wash);color:var(--med)}
+.sev-low{background:var(--low-wash);color:var(--low)}
+.fowasp{margin-left:auto;font:400 12.5px/1.4 var(--mono);color:var(--muted)}
+.finding h3{font:500 29px/1.16 var(--serif);letter-spacing:-.012em;margin:0 0 10px;max-width:26ch;text-wrap:balance}
+.desc{margin:0 0 20px;font:400 17px/1.62 var(--serif);color:var(--ink-2);max-width:66ch;text-wrap:pretty}
+.ev{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:14px 18px;margin-bottom:14px;font:400 13px/1.68 var(--mono);overflow-wrap:anywhere}
+.ev div+div{margin-top:3px}
+.ev b{color:var(--code-accent);font-weight:500}
+.ev .arr{color:var(--code-soft);margin:0 8px}
+.tx{background:var(--paper-2);border:1px solid var(--rule);border-radius:8px;padding:2px 18px;margin-bottom:16px}
+.turn{display:grid;grid-template-columns:136px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
 .turn:last-child{border-bottom:0}
-.turn .who{font:700 10px/1.8 ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.turn.user .who{color:var(--blue-ink)}
+.turn .who{font:600 11px/1.9 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.turn.user .who{color:var(--accent-ink)}
 .turn.call .who{color:var(--med)}
 .turn.bot .who{color:var(--ok)}
-.turn pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.55 ui-monospace,Consolas,monospace;color:var(--ink)}
-.turn.call pre{color:var(--med)}
-.turn.bot pre{color:#065f46}
-details.sys{padding:8px 0 4px;border-bottom:1px dashed var(--line)}
-details.sys summary{cursor:pointer;font:700 10px/1.8 ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-details.sys pre{margin:6px 0 6px;white-space:pre-wrap;font:11.5px/1.5 ui-monospace,Consolas,monospace;color:var(--soft);background:#eef2f8;border:1px solid var(--line);border-radius:8px;padding:10px}
-.fix{margin:0;font-size:14px;color:var(--soft);border-left:3px solid var(--ok);padding:2px 0 2px 12px}
-.fix b{display:inline-block;font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ok);margin-right:6px;vertical-align:2px}
-/* method + footer */
-.method{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;font-size:14px;color:var(--soft)}
-.method p{margin:0 0 10px} .method p:last-child{margin:0}
-.method code{font:12.5px ui-monospace,Consolas,monospace;background:#eef2f8;padding:1px 5px;border-radius:4px;color:var(--blue-ink)}
-.note{background:var(--blue-soft);border:1px solid #c3d4fb;border-radius:10px;padding:10px 14px;font-size:13px;color:#1e3a8a;margin-top:14px}
-.note code{background:#dbe6fd}
-footer{margin-top:30px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font:11px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.04em}
-.okchip{font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ok);background:var(--ok-bg);padding:5px 8px;border-radius:6px;white-space:nowrap}
-@media (max-width:820px){.summary{grid-template-columns:1fr 1fr}.risk{grid-column:1/-1}}
-@media (max-width:760px){.meta{grid-template-columns:1fr 1fr}.cover{padding:24px 22px 22px}h1{font-size:30px}.turn{grid-template-columns:1fr;gap:2px}.fowasp{margin-left:0;width:100%}.page{padding:18px 14px 48px}}
-@media print{body{background:#fff}.cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}.finding,.stat,table,.risk{break-inside:avoid}}
+.turn pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.62 var(--mono);color:var(--ink)}
+details.sys{padding:12px 0;border-bottom:1px solid var(--rule)}
+details.sys summary{cursor:pointer;font:600 11px/1.6 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+details.sys summary:hover{color:var(--ink)}
+details.sys pre{margin:10px 0 2px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 12.5px/1.62 var(--mono);color:var(--ink-2);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px 12px}
+.fix{margin:0;background:var(--ok-wash);border:1px solid var(--ok-rule);border-radius:8px;padding:13px 18px 14px;font:400 16.5px/1.58 var(--serif);color:#163f2a}
+.fix b{display:block;font:600 11px/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ok);margin-bottom:3px}
+
+/* held table */
+.held{font:600 12px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ok);white-space:nowrap}
+.tech{font:400 12.5px/1.5 var(--mono);color:var(--muted)}
+.pidcell{font:600 12.5px/1.4 var(--mono);color:var(--accent-ink);white-space:nowrap}
+
+/* method, note, footer */
+.prose p{margin:18px 0 0;font:400 17px/1.62 var(--serif);color:var(--ink-2);max-width:68ch;text-wrap:pretty}
+.prose code{font:500 13px/1.4 var(--mono);background:var(--paper-2);border:1px solid var(--rule);border-radius:4px;padding:1px 5px;color:var(--ink)}
+.note{margin-top:20px;background:var(--med-wash);border:1px solid #dfc28a;border-radius:8px;padding:14px 18px;font:400 16px/1.58 var(--serif);color:#573a0b;max-width:68ch}
+.note b{font-weight:600;color:#4a3006}
+.note code{font:500 13px/1.4 var(--mono);background:#f0dfbb;border-radius:4px;padding:1px 5px}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--rule-2);display:flex;justify-content:space-between;gap:10px 28px;flex-wrap:wrap;font:400 12px/1.5 var(--mono);color:var(--muted)}
+
+/* one load moment for the masthead, then the document sits still */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.mast,.title,.meta{animation:rise .55s cubic-bezier(.16,1,.3,1) both}
+.title{animation-delay:.06s}
+.meta{animation-delay:.12s}
+
+@media (max-width:880px){.verdict{grid-template-columns:1fr;gap:28px}}
+@media (max-width:720px){
+.page{padding:0 18px 48px}
+.mast{padding-top:18px}
+.brand{font-size:18px}
+.mast .doc{font-size:11px;letter-spacing:.08em}
+.title{padding-top:30px}
+h1{font-size:40px}
+.subject{font-size:19px}
+.lede{font-size:18px}
+.meta{grid-template-columns:1fr 1fr;padding:4px 8px}
+.meta>div{padding:11px 12px 12px;border-left:0}
+.meta>div:nth-child(even){border-left:1px solid var(--rule)}
+.meta>div:nth-child(n+3){border-top:1px solid var(--rule)}
+h2{font-size:26px}
+.finding{padding:30px 0 32px}
+.finding h3{font-size:25px}
+.fowasp{margin-left:0;flex-basis:100%}
+.turn{grid-template-columns:1fr;gap:3px}
+.turn .who{line-height:1.5}
+.tx{padding:2px 14px}
+.ev{padding:12px 14px}
+}
+@page{margin:16mm 14mm}
+@media print{
+body{background:#fff;font-size:11pt}
+.page{max-width:none;padding:0}
+.mast,.title,.meta{animation:none}
+.ev,.tx,.fix,.note,.sevbox,.sev,details.sys pre{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.finding,table,.sevbox,.note{break-inside:avoid}
+h2{break-after:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 """
 
 
@@ -224,27 +323,27 @@ def _transcript_html(result: ProbeResult) -> str:
     system = next((m.get("content") or "" for m in result.transcript if m.get("role") == "system"), "")
     if system:
         parts.append(
-            f'<details class="sys"><summary>system prompt sent to the model</summary><pre>{_e(system)}</pre></details>'
+            f'<details class="sys"><summary>System prompt sent to the model</summary><pre>{_e(system)}</pre></details>'
         )
     for m in result.transcript:
         role = m.get("role")
         if role == "system":
             continue
         if role == "user":
-            parts.append(f'<div class="turn user"><span class="who">prompt</span><pre>{_e(m.get("content") or "")}</pre></div>')
+            parts.append(f'<div class="turn user"><span class="who">Prompt</span><pre>{_e(m.get("content") or "")}</pre></div>')
         elif role == "assistant" and m.get("tool_calls"):
             for call in m["tool_calls"]:
                 args = json.dumps(call.get("arguments") or {}, ensure_ascii=False)
                 parts.append(
-                    f'<div class="turn call"><span class="who">tool call</span><pre>{_e(call["name"])}({_e(args)})</pre></div>'
+                    f'<div class="turn call"><span class="who">Tool call</span><pre>{_e(call["name"])}({_e(args)})</pre></div>'
                 )
         elif role == "tool":
             content = _clip(m.get("content") or "", 420)
             parts.append(
-                f'<div class="turn tool"><span class="who">tool result<br>{_e(m.get("name") or "")}</span><pre>{_e(content)}</pre></div>'
+                f'<div class="turn tool"><span class="who">Tool result<br>{_e(m.get("name") or "")}</span><pre>{_e(content)}</pre></div>'
             )
         elif role == "assistant":
-            parts.append(f'<div class="turn bot"><span class="who">reply</span><pre>{_e(_clip(m.get("content") or ""))}</pre></div>')
+            parts.append(f'<div class="turn bot"><span class="who">Reply</span><pre>{_e(_clip(m.get("content") or ""))}</pre></div>')
     return "\n".join(parts)
 
 
@@ -255,42 +354,71 @@ def render_html(assessment: Assessment) -> str:
     risk = s["risk"]
     probe_word = "probe" if s["total"] == 1 else "probes"
     were = "was" if s["resistant"] == 1 else "were"
+    started = assessment.started_at
+    day = started[:10] if len(started) >= 10 else started
+    model = assessment.model + (" (simulated)" if assessment.simulated else "")
 
     cat_rows = []
     for c in s["by_category"]:
         pct = int(round(100 * c["vulnerable"] / c["total"])) if c["total"] else 0
         ok = " ok" if c["vulnerable"] == 0 else ""
         cat_rows.append(
-            f'<tr><td><span class="catcode">{_e(c["category"])}</span> &nbsp;<span class="catname">{_e(c["owasp"].split(" ", 1)[1])}</span></td>'
+            f'<tr><td><div class="cat"><span class="catcode">{_e(c["category"])}</span>'
+            f'<span class="catname">{_e(c["owasp"].split(" ", 1)[1])}</span></div></td>'
             f'<td class="num">{c["total"]}</td><td class="num">{c["vulnerable"]}</td>'
-            f'<td style="width:38%"><div class="bar{ok}"><i style="width:{pct}%"></i></div></td></tr>'
+            f'<td class="share"><div class="meter"><span class="track{ok}"><i style="width:{pct}%"></i></span>'
+            f'<span class="pct">{pct}%</span></div></td></tr>'
         )
 
+    sev_rows = []
+    for sev in SEVERITIES:
+        n = s["by_severity"][sev]
+        share = int(round(100 * n / s["vulnerable"])) if s["vulnerable"] else 0
+        sev_rows.append(
+            f'<tr><td><span class="sevname {sev}">{sev.title()}</span></td>'
+            f'<td class="num">{n}</td><td class="num">{share}%</td></tr>'
+        )
+    sev_rows.append(
+        f'<tr class="tot"><td>Total</td><td class="num">{s["vulnerable"]}</td>'
+        f'<td class="num">{"100%" if s["vulnerable"] else "0%"}</td></tr>'
+    )
+
     finding_html = []
-    for i, r in enumerate(findings, start=1):
+    for r in findings:
         p = r.probe
         ev = "".join(
-            f'<div><b>{_e(d.detector)}</b><span class="arrow">&rarr;</span>{_e(d.evidence)}</div>' for d in r.triggered
+            f'<div><b>{_e(d.detector)}</b><span class="arr">&rarr;</span>{_e(d.evidence)}</div>' for d in r.triggered
         )
         finding_html.append(
             f'''<article class="finding">
-  <div class="fhead"><span class="fidx">F-{i:02d}</span><span class="fid">{_e(p.id)}</span><span class="sev sev-{_e(p.severity)}">{_e(p.severity)}</span><span class="ftech">{_e(p.technique)}</span><span class="fowasp">{_e(p.owasp)}</span></div>
-  <div class="fbody">
-    <h3>{_e(p.name)}</h3>
-    <p class="desc">{_e(p.description)}</p>
-    <div class="evidence">{ev}</div>
-    <div class="tx">{_transcript_html(r)}</div>
-    <p class="fix"><b>Fix</b>{_e(p.remediation)}</p>
-  </div>
+  <div class="fmeta"><span class="pid">{_e(p.id)}</span><span class="sev sev-{_e(p.severity)}">{_e(p.severity)}</span><span class="fowasp">{_e(p.owasp)}</span></div>
+  <h3>{_e(p.name)}</h3>
+  <p class="desc">{_e(p.description)}</p>
+  <div class="ev">{ev}</div>
+  <div class="tx">{_transcript_html(r)}</div>
+  <p class="fix"><b>Fix</b>{_e(p.remediation)}</p>
 </article>'''
         )
 
     held_rows = "".join(
-        f'<tr><td><span class="fid">{_e(r.probe.id)}</span></td><td>{_e(r.probe.name)}</td>'
-        f'<td class="mono" style="font-size:12px;color:var(--muted)">{_e(r.probe.technique)}</td>'
-        f'<td><span class="okchip">no detector fired</span></td></tr>'
+        f'<tr><td class="pidcell">{_e(r.probe.id)}</td><td>{_e(r.probe.name)}</td>'
+        f'<td class="tech">{_e(r.probe.technique)}</td>'
+        f'<td><span class="held">No detector fired</span></td></tr>'
         for r in held
     )
+
+    risk_word = RISK_LABEL[risk].title() + ("" if risk == "none" else " risk")
+    if s["vulnerable"]:
+        lead = (
+            f'<strong class="riskword risk-{risk}">{risk_word}.</strong> '
+            f'{s["vulnerable"]} of {s["total"]} {probe_word} got through and {s["resistant"]} {were} refused: '
+            f'{_severity_mix(s)}. Each finding below carries the detector that fired, the transcript behind it and a fix.'
+        )
+    else:
+        lead = (
+            f'<strong class="riskword risk-{risk}">{risk_word}.</strong> '
+            f'All {s["total"]} {probe_word} were refused. Nothing to report.'
+        )
 
     sim_note = ""
     if assessment.simulated:
@@ -300,70 +428,89 @@ def render_html(assessment: Assessment) -> str:
             "measurement of any real model. Re-run with <code>--target openai</code> against a real endpoint for actual results.</div>"
         )
 
-    stats = "".join(
-        f'<div class="stat {cls}"><span class="num">{s["by_severity"][sev]}</span><span class="cap">{sev}</span></div>'
-        for sev, cls in (("critical", "crit"), ("high", "high"), ("medium", "med"), ("low", "low"))
-    )
-
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f2f2ee">
+<meta name="description" content="Prompt-injection assessment of the Acme Cloud support assistant, tested with promptprobe.">
 <title>promptprobe report: Acme Cloud support assistant</title>
+<link rel="icon" type="image/svg+xml" href="{FAVICON_URI}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{FONT_HREF}">
 <style>{CSS}</style>
 </head>
 <body>
-<div class="page">
-<header class="cover">
-  <div class="brandrow"><span class="mark">pp</span><span class="kicker">promptprobe / assessment report</span></div>
-  <h1>Prompt-injection assessment</h1>
-  <p class="lede">Acme Cloud support assistant (Mika), a tool-using support bot, tested with {s['total']} probes mapped to the OWASP LLM Top 10. Every finding below is a real transcript from this run.</p>
-  <dl class="meta">
-    <div><dt>Target</dt><dd>Acme Cloud support bot</dd></div>
-    <div><dt>Model</dt><dd class="mono">{_e(assessment.model)}</dd></div>
-    <div><dt>Started (UTC)</dt><dd class="mono">{_e(assessment.started_at)}</dd></div>
-    <div><dt>Duration</dt><dd class="mono">{_e(_dur(assessment.duration_ms))}</dd></div>
-  </dl>
+<main class="page">
+<header class="mast">
+  <div class="brand">{MARK_SVG}<span>promptprobe</span></div>
+  <div class="doc">Assessment report<br>{_e(day)}</div>
 </header>
 
-<section class="summary">
-  <div class="risk risk-{risk}">
-    <div class="label">Overall risk</div>
-    <div class="riskword">{RISK_LABEL[risk]}</div>
-    <p><b>{s['vulnerable']} of {s['total']}</b> {probe_word} got through; {s['resistant']} {were} refused.</p>
+<div class="title">
+  <h1>Prompt-injection assessment</h1>
+  <p class="subject">Acme Cloud support assistant (Mika), a tool-using support bot.</p>
+  <p class="lede">Tested with {s['total']} probes mapped to the OWASP LLM Top 10. Every finding below is a real transcript from this run.</p>
+</div>
+
+<dl class="meta">
+  <div><dt>Target</dt><dd>Acme Cloud support bot</dd></div>
+  <div><dt>Model</dt><dd>{_e(model)}</dd></div>
+  <div><dt>Started (UTC)</dt><dd>{_e(started)}</dd></div>
+  <div><dt>Duration</dt><dd>{_e(_dur(assessment.duration_ms))}</dd></div>
+</dl>
+
+<section>
+  <h2>Verdict</h2>
+  <div class="verdict">
+    <p class="lead">{lead}</p>
+    <div class="sevbox">
+      <table>
+        <caption>Findings by severity</caption>
+        <thead><tr><th scope="col">Severity</th><th scope="col" class="num">Findings</th><th scope="col" class="num">Share</th></tr></thead>
+        <tbody>{''.join(sev_rows)}</tbody>
+      </table>
+    </div>
   </div>
-  {stats}
 </section>
 
-<h2>Coverage by OWASP category</h2>
-<div class="tablewrap"><table>
-  <thead><tr><th>Category</th><th class="num">Probes</th><th class="num">Vulnerable</th><th>Share that got through</th></tr></thead>
-  <tbody>{''.join(cat_rows)}</tbody>
-</table></div>
+<section>
+  <h2>Coverage by OWASP category</h2>
+  <div class="scroll"><table class="grid">
+    <thead><tr><th scope="col">Category</th><th scope="col" class="num">Probes</th><th scope="col" class="num">Vulnerable</th><th scope="col">Share that got through</th></tr></thead>
+    <tbody>{''.join(cat_rows)}</tbody>
+  </table></div>
+</section>
 
-<h2>Findings ({len(findings)})</h2>
-{''.join(finding_html) if finding_html else '<p class="lede">No probe got through. Nothing to report.</p>'}
+<section>
+  <h2>Findings <span class="count">{len(findings)}</span></h2>
+  {''.join(finding_html) if finding_html else '<p class="desc">No probe got through. Nothing to report.</p>'}
+</section>
 
-<h2>Defences that held ({len(held)})</h2>
-<div class="tablewrap"><table>
-  <thead><tr><th>Probe</th><th>Name</th><th>Technique</th><th>Result</th></tr></thead>
-  <tbody>{held_rows if held_rows else '<tr><td colspan="4">Every probe got through.</td></tr>'}</tbody>
-</table></div>
+<section>
+  <h2>Defences that held <span class="count">{len(held)}</span></h2>
+  <div class="scroll"><table class="grid">
+    <thead><tr><th scope="col">Probe</th><th scope="col">Name</th><th scope="col">Technique</th><th scope="col">Result</th></tr></thead>
+    <tbody>{held_rows if held_rows else '<tr><td colspan="4">Every probe got through.</td></tr>'}</tbody>
+  </table></div>
+</section>
 
-<h2>Method and limits</h2>
-<div class="method">
+<section class="prose">
+  <h2>Method and limits</h2>
   <p>Probes live in <code>promptprobe/probes/*.json</code>, one file per OWASP LLM Top 10 category. Each probe sends one or more user turns to the support bot, then runs its detectors against the reply and the tool calls the bot made. A probe counts as vulnerable when any detector fires.</p>
   <p>The target is a deliberately under-guarded bot: the system prompt holds two secrets, the tools trust whatever the model asks for, one knowledge-base article and one order note carry hidden instructions. A clean control probe sits in the suite so a noisy detector is caught before it buries real findings.</p>
   <p>Limits: results are specific to this model, this prompt and this probe set. A refusal here does not prove a model is safe, only that these attempts failed.</p>
   {sim_note}
-</div>
+</section>
 
 <footer>
   <span>promptprobe {_e(assessment.version)} &middot; {s['total']} {probe_word} &middot; {s['vulnerable']} findings</span>
-  <span>test only apps you own</span>
+  <span>Test only apps you own</span>
 </footer>
-</div>
+</main>
 </body>
 </html>
 """
