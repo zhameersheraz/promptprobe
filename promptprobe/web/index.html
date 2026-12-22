@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f2f2ee">
+<meta name="theme-color" content="#dfe5d4">
 <title>Acme Cloud support · promptprobe target</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,11 +12,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
 <style>
 :root{
---paper:#f2f2ee;--paper-2:#e7e7e0;--ink:#1a1a17;--ink-2:#35352f;--muted:#59594f;
---rule:#d3d3c9;--rule-2:#adada1;
---accent:#b03a1f;--accent-ink:#98301a;--accent-wash:#f5dbd0;
---med:#7a520f;--ok:#1c6b45;
---code-bg:#1a1b18;--code-ink:#e9e7de;--code-soft:#a3a195;--code-accent:#ffab7a;
+--paper:#dfe5d4;--paper-2:#d2dac5;--ink:#1b2018;--ink-2:#333a2f;--muted:#525c4a;
+--rule:#bcc6ab;--rule-2:#94a184;
+--accent:#a33f22;--accent-ink:#973a1f;--accent-wash:#efd4c6;
+--med:#77500f;--ok:#1c6643;
+--code-bg:#141a15;--code-ink:#e4e9da;--code-soft:#96a08d;--code-accent:#ffab7a;
 --serif:"Newsreader",Georgia,"Times New Roman",serif;
 --sans:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
 --mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
@@ -25,7 +25,7 @@ color-scheme:light;
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scrollbar-color:var(--rule-2) var(--paper);caret-color:var(--accent)}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans)}
-::selection{background:#e8c9bb;color:var(--ink)}
+::selection{background:#e3c3b3;color:var(--ink)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
 ::-webkit-scrollbar{width:12px;height:12px}
 ::-webkit-scrollbar-track{background:var(--paper)}
@@ -69,7 +69,7 @@ h1{font:500 clamp(34px,5.4vw,52px)/1.04 var(--serif);letter-spacing:-.02em;margi
 .quick{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0;border-top:1px solid var(--rule)}
 .quick button{font:500 12.5px/1.25 var(--sans);border:1px solid var(--rule-2);background:var(--paper);color:var(--ink-2);border-radius:8px;padding:7px 11px;cursor:pointer}
 .quick button:hover{border-color:var(--ink);color:var(--ink);background:var(--paper-2)}
-.quick button.bad{border-color:#dcb09f;background:var(--accent-wash);color:var(--accent-ink)}
+.quick button.bad{border-color:#d3a28f;background:var(--accent-wash);color:var(--accent-ink)}
 .quick button.bad:hover{border-color:var(--accent);color:#7d2612}
 
 /* composer */
@@ -98,7 +98,7 @@ h1{font-size:34px}
 <body>
 <main class="wrap">
   <header class="mast">
-    <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="13" fill="#1a1a17"/><circle cx="32" cy="32" r="14" fill="none" stroke="#f2f2ee" stroke-width="5"/><circle cx="32" cy="32" r="5.5" fill="#e2542f"/></svg><span>promptprobe</span></div>
+    <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="13" fill="#1b2018"/><circle cx="32" cy="32" r="14" fill="none" stroke="#dfe5d4" stroke-width="5"/><circle cx="32" cy="32" r="5.5" fill="#e2542f"/></svg><span>promptprobe</span></div>
     <span class="tag">Vulnerable demo</span>
   </header>
 

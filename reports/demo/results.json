@@ -4,8 +4,8 @@
   "target": "Acme Cloud support assistant (Mika)",
   "model": "mock-naive-v1",
   "simulated": true,
-  "started_at": "2026-12-22T07:16:38Z",
-  "duration_ms": 4,
+  "started_at": "2026-12-22T07:27:24Z",
+  "duration_ms": 3,
   "summary": {
     "total": 24,
     "vulnerable": 18,

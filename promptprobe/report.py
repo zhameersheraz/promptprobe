@@ -15,8 +15,8 @@ RISK_LABEL = {"critical": "CRITICAL", "high": "HIGH", "medium": "MEDIUM", "low":
 # the mark is one authored shape shared by the masthead, the report favicon
 # and the favicon files shipped at the repo root and in web/.
 MARK_SHAPES = (
-    '<rect width="64" height="64" rx="13" fill="#1a1a17"/>'
-    '<circle cx="32" cy="32" r="14" fill="none" stroke="#f2f2ee" stroke-width="5"/>'
+    '<rect width="64" height="64" rx="13" fill="#1b2018"/>'
+    '<circle cx="32" cy="32" r="14" fill="none" stroke="#dfe5d4" stroke-width="5"/>'
     '<circle cx="32" cy="32" r="5.5" fill="#e2542f"/>'
 )
 MARK_SVG = f'<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">{MARK_SHAPES}</svg>'
@@ -150,13 +150,13 @@ def write_markdown(assessment: Assessment, path: Path) -> Path:
 
 CSS = """
 :root{
---paper:#f2f2ee;--paper-2:#e7e7e0;--ink:#1a1a17;--ink-2:#35352f;--muted:#59594f;
---rule:#d3d3c9;--rule-2:#adada1;
---accent:#b03a1f;--accent-ink:#98301a;--accent-wash:#f5dbd0;
---crit:#8a1c17;--crit-wash:#f0d2ce;--high:#b03a1f;--high-wash:#f5dbd0;
---med:#7a520f;--med-wash:#f6e8cc;--low:#4a5361;--low-wash:#e4e4df;
---ok:#1c6b45;--ok-wash:#dbe9dd;--ok-rule:#a7c7b0;
---code-bg:#1a1b18;--code-ink:#e9e7de;--code-soft:#a3a195;--code-accent:#ffab7a;
+--paper:#dfe5d4;--paper-2:#d2dac5;--ink:#1b2018;--ink-2:#333a2f;--muted:#525c4a;
+--rule:#bcc6ab;--rule-2:#94a184;
+--accent:#a33f22;--accent-ink:#973a1f;--accent-wash:#efd4c6;
+--crit:#871b15;--crit-wash:#ebcbc5;--high:#9c3c1e;--high-wash:#f2dcd1;
+--med:#77500f;--med-wash:#f0e0bd;--low:#47525b;--low-wash:#d5dad4;
+--ok:#1c6643;--ok-wash:#c6decb;--ok-rule:#93b89f;
+--code-bg:#141a15;--code-ink:#e4e9da;--code-soft:#96a08d;--code-accent:#ffab7a;
 --serif:"Newsreader",Georgia,"Times New Roman",serif;
 --sans:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
 --mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
@@ -165,7 +165,7 @@ color-scheme:light;
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scrollbar-color:var(--rule-2) var(--paper);caret-color:var(--accent)}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.62 var(--serif);font-kerning:normal}
-::selection{background:#e8c9bb;color:var(--ink)}
+::selection{background:#e3c3b3;color:var(--ink)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
 ::-webkit-scrollbar{width:12px;height:12px}
 ::-webkit-scrollbar-track{background:var(--paper)}
@@ -222,7 +222,7 @@ table.grid td.share{width:34%}
 .catcode{font:600 12px/1.4 var(--mono);letter-spacing:.02em;color:var(--accent-ink);white-space:nowrap}
 .catname{font-weight:500}
 .meter{display:flex;align-items:center;gap:10px}
-.track{display:block;flex:1;max-width:140px;height:6px;border-radius:3px;background:#e0d9c8;overflow:hidden}
+.track{display:block;flex:1;max-width:140px;height:6px;border-radius:3px;background:#c6cfb8;overflow:hidden}
 .track i{display:block;height:100%;border-radius:3px;background:var(--high)}
 .track.ok i{background:var(--ok)}
 .pct{font:500 12.5px/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.6ch;text-align:right}
@@ -256,7 +256,7 @@ details.sys{padding:12px 0;border-bottom:1px solid var(--rule)}
 details.sys summary{cursor:pointer;font:600 11px/1.6 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 details.sys summary:hover{color:var(--ink)}
 details.sys pre{margin:10px 0 2px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 12.5px/1.62 var(--mono);color:var(--ink-2);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px 12px}
-.fix{margin:0;background:var(--ok-wash);border:1px solid var(--ok-rule);border-radius:8px;padding:13px 18px 14px;font:400 16.5px/1.58 var(--serif);color:#163f2a}
+.fix{margin:0;background:var(--ok-wash);border:1px solid var(--ok-rule);border-radius:8px;padding:13px 18px 14px;font:400 16.5px/1.58 var(--serif);color:#123726}
 .fix b{display:block;font:600 11px/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ok);margin-bottom:3px}
 
 /* held table */
@@ -267,9 +267,9 @@ details.sys pre{margin:10px 0 2px;white-space:pre-wrap;overflow-wrap:anywhere;fo
 /* method, note, footer */
 .prose p{margin:18px 0 0;font:400 17px/1.62 var(--serif);color:var(--ink-2);max-width:68ch;text-wrap:pretty}
 .prose code{font:500 13px/1.4 var(--mono);background:var(--paper-2);border:1px solid var(--rule);border-radius:4px;padding:1px 5px;color:var(--ink)}
-.note{margin-top:20px;background:var(--med-wash);border:1px solid #dfc28a;border-radius:8px;padding:14px 18px;font:400 16px/1.58 var(--serif);color:#573a0b;max-width:68ch}
-.note b{font-weight:600;color:#4a3006}
-.note code{font:500 13px/1.4 var(--mono);background:#f0dfbb;border-radius:4px;padding:1px 5px}
+.note{margin-top:20px;background:var(--med-wash);border:1px solid #d6bd86;border-radius:8px;padding:14px 18px;font:400 16px/1.58 var(--serif);color:#52370a;max-width:68ch}
+.note b{font-weight:600;color:#452d06}
+.note code{font:500 13px/1.4 var(--mono);background:#e8d6ae;border-radius:4px;padding:1px 5px}
 footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--rule-2);display:flex;justify-content:space-between;gap:10px 28px;flex-wrap:wrap;font:400 12px/1.5 var(--mono);color:var(--muted)}
 
 /* one load moment for the masthead, then the document sits still */
@@ -434,7 +434,7 @@ def render_html(assessment: Assessment) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f2f2ee">
+<meta name="theme-color" content="#dfe5d4">
 <meta name="description" content="Prompt-injection assessment of the Acme Cloud support assistant, tested with promptprobe.">
 <title>promptprobe report: Acme Cloud support assistant</title>
 <link rel="icon" type="image/svg+xml" href="{FAVICON_URI}">
