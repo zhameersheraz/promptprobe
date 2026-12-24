@@ -71,6 +71,9 @@ class RunnerTests(unittest.TestCase):
             html = paths["html"].read_text(encoding="utf-8")
             self.assertIn("Prompt-injection assessment", html)
             self.assertIn("Simulated model", html)
+            self.assertIn("Open target lab", html)
+            self.assertIn("data:image/jpeg;base64,", html)
+            self.assertNotIn("Snapshot", html)
             md = paths["markdown"].read_text(encoding="utf-8")
             self.assertIn("## Findings", md)
 

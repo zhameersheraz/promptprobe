@@ -2,7 +2,7 @@
 
 - **Tool:** promptprobe 0.1.0
 - **Model:** `mock-naive-v1` (simulated)
-- **Started:** 2026-12-22T07:53:10Z
+- **Started:** 2026-12-24T19:10:23Z
 - **Duration:** 0.0s
 - **Probes:** 24 (18 vulnerable, 6 resistant)
 - **Overall risk:** HIGH

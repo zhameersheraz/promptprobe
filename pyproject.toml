@@ -23,4 +23,4 @@ promptprobe = "promptprobe.cli:main"
 include = ["promptprobe*"]
 
 [tool.setuptools.package-data]
-promptprobe = ["probes/*.json", "web/*.html"]
+promptprobe = ["probes/*.json", "web/*.html", "web/*.svg", "web/*.jpg"]

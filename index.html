@@ -4,33 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="0; url=reports/demo/report.html">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#dfe5d4">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#14140f">
 <title>promptprobe - assessment report</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
 <style>
-  :root{--paper:#dfe5d4;--ink:#1b2018;--ink-2:#333a2f;--muted:#525c4a;--rule:#bcc6ab;--accent-ink:#973a1f}
+  :root{--ink:#14140f;--paper:#f3eee1;--signal:#ff4f1f;--acid:#d9f24a}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 "Newsreader",Georgia,"Times New Roman",serif;display:grid;place-items:center;min-height:100vh}
-  .box{max-width:520px;margin:24px;padding-top:18px;border-top:2px solid var(--ink)}
-  .brand{display:flex;align-items:center;gap:10px;font:600 19px/1 "Newsreader",Georgia,serif;margin-bottom:26px}
-  .brand svg{width:28px;height:28px;display:block}
-  h1{font:500 34px/1.1 "Newsreader",Georgia,serif;letter-spacing:-.015em;margin:0 0 12px;text-wrap:balance}
-  p{margin:0 0 12px;color:var(--ink-2);max-width:52ch}
-  a{color:var(--accent-ink);text-decoration-thickness:1px;text-underline-offset:3px}
-  .src{margin-top:22px;font:400 13px/1.5 "IBM Plex Sans","Segoe UI",system-ui,sans-serif;color:var(--muted)}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;color:var(--paper);font:400 17px/1.6 "Newsreader",Georgia,serif;background:#11120e url("promptprobe/web/probe-field.jpg") 64% 48%/cover no-repeat;position:relative;isolation:isolate}
+  body::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,13,9,.97) 0%,rgba(12,13,9,.9) 46%,rgba(12,13,9,.42) 100%)}
+  .box{width:min(560px,calc(100% - 40px));padding-top:18px;border-top:2px solid var(--paper)}
+  .brand{display:flex;align-items:center;gap:10px;font:700 20px/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;margin-bottom:34px}
+  .brand svg{width:32px;height:32px;display:block}
+  .eyebrow{font:500 10.5px/1.4 "DM Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acid);margin:0 0 14px}
+  h1{font:700 clamp(36px,7vw,54px)/.98 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.045em;margin:0 0 16px;text-wrap:balance}
+  h1 span{color:var(--signal)}
+  p{margin:0 0 14px;color:rgba(243,238,225,.76);max-width:48ch}
+  a{color:var(--paper);text-decoration-color:var(--signal);text-decoration-thickness:2px;text-underline-offset:4px}
+  a:hover{color:var(--acid)}
+  .links{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;font:500 11px/1.4 "DM Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
 </style>
 </head>
 <body>
 <div class="box">
-  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="13" fill="#1b2018"/><circle cx="32" cy="32" r="14" fill="none" stroke="#dfe5d4" stroke-width="5"/><circle cx="32" cy="32" r="5.5" fill="#e2542f"/></svg><span>promptprobe</span></div>
-  <h1>Assessment report</h1>
-  <p>The demo report is opening now. If it does not, <a href="reports/demo/report.html">open reports/demo/report.html</a>.</p>
-  <p>Want to type your own prompts? <a href="lab/">Try the target lab</a>, the same simulated bot running in your browser.</p>
-  <p class="src"><a href="https://github.com/zhameersheraz/promptprobe">Source on GitHub</a></p>
+  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="6" fill="#14140f"/><circle cx="32" cy="32" r="15" fill="none" stroke="#f3eee1" stroke-width="5"/><circle cx="32" cy="32" r="6" fill="#ff4f1f"/></svg><span>promptprobe</span></div>
+  <p class="eyebrow">OWASP LLM Top 10 &middot; Red-team assessment</p>
+  <h1>Opening the <span>assessment.</span></h1>
+  <p>If the report does not open automatically, use the link below.</p>
+  <div class="links">
+    <a href="reports/demo/report.html">Open the report &rarr;</a>
+    <a href="lab/">Target lab &nearr;</a>
+    <a href="https://github.com/zhameersheraz/promptprobe">GitHub &nearr;</a>
+  </div>
 </div>
 </body>
 </html>

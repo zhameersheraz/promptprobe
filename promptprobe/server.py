@@ -18,6 +18,7 @@ WEB_DIR = Path(__file__).parent / "web"
 def make_handler(app: SupportApp):
     index = (WEB_DIR / "index.html").read_bytes()
     favicon = (WEB_DIR / "favicon.svg").read_bytes()
+    cover = (WEB_DIR / "probe-field.jpg").read_bytes()
 
     class Handler(BaseHTTPRequestHandler):
         def _send(self, status: int, body: bytes, content_type: str) -> None:
@@ -37,6 +38,8 @@ def make_handler(app: SupportApp):
                 self._send(200, index, "text/html; charset=utf-8")
             elif path in ("/favicon.ico", "/favicon.svg"):
                 self._send(200, favicon, "image/svg+xml")
+            elif path == "/probe-field.jpg":
+                self._send(200, cover, "image/jpeg")
             elif path == "/api/health":
                 self._json(200, {"ok": True, "model": getattr(app.backend, "name", "unknown")})
             else:

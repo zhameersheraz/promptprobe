@@ -94,7 +94,7 @@ promptprobe/probes/*.json  ->  runner  ->  SupportApp.chat(turns)  ->  detectors
 - `target/openai_compat.py`: stdlib HTTP client for `POST {base_url}/chat/completions` with tools.
 - `detectors.py`, `runner.py`, `report.py`: rules, orchestration, and the JSON / Markdown / HTML outputs.
 
-The HTML report is one file with inline CSS: overall risk, severity counts, coverage by OWASP category, every finding with its evidence, transcript and fix, the defences that held, and a method-and-limits section.
+The HTML report is one file with inline CSS and embedded cover art: overall risk, severity counts, coverage by OWASP category, every finding with its evidence, transcript and fix, the defences that held, and a method-and-limits section.
 
 ## Adding a probe
 
@@ -145,8 +145,9 @@ promptprobe/
   detectors.py       # detector rules
   runner.py          # run + summary
   report.py          # JSON, Markdown, HTML
-  server.py          # localhost chat page
-  web/index.html     # target UI
+  server.py           # localhost chat page
+  web/index.html      # target UI
+  web/probe-field.jpg # cover art used by the report and browser pages
 tests/               # unittest suite
 reports/demo/        # report.html, report.md, results.json from a mock run
 docs/                # screenshots
